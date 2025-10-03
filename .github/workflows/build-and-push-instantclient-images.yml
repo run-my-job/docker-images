@@ -1,21 +1,13 @@
-name: Build and publish Oracle Instant Client container images to GitHub Container Registry
+name: Build and publish Oracle Instant Client container images to GitHub 
+  Container Registry
 
-on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'OracleInstantClient/*/19/*'
-      - 'OracleInstantClient/*/21/*'
-      - 'OracleInstantClient/*/23/*'
-      - '.github/workflows/build-and-push-instantclient-images.yml'
-  workflow_dispatch:
+on: push
 
 jobs:
   push:
     name: Build and push Oracle Instant Client images
 
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     outputs:
       ol: ${{ steps.linux-version.outputs.ol }}
@@ -74,7 +66,8 @@ jobs:
           rm "${changes}"
 
       - name: Log into GitHub Container Registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${GITHUB_ACTOR,,} --password-stdin
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u 
+          ${GITHUB_ACTOR,,} --password-stdin
 
       - name: Repository owner needs to be lowercase
         id: repo-owner

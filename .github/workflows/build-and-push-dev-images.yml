@@ -1,4 +1,5 @@
-name: Build and publish Oracle Linux developer container images to GitHub Container Registry
+name: Build and publish Oracle Linux developer container images to GitHub 
+  Container Registry
 
 # Builds are triggered either by:
 #   - a push on the main branch with changes in this file.
@@ -13,33 +14,16 @@ name: Build and publish Oracle Linux developer container images to GitHub Contai
 #   - oracledb images (not available on arm)
 #   - php and nodejs on OL7 (packages not available)
 
-on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'OracleLinuxDevelopers/**'
-      - '.github/workflows/build-and-push-dev-images.yml'
-  workflow_dispatch:
-    inputs:
-      ol:
-        description: List of ol versions to build
-        default: 'oraclelinux7, oraclelinux8, oraclelinux9'
-        required: false
-      lang:
-        description: List of languages to build
-        default: 'gcc-toolset, golang, nginx, nodejs, php, python, redis, ruby, haproxy, kubectl, helm, ocne-tools, httpd'
-        required: false
-
-# Default values for the builds triggered by the push event
+on: push
 env:
   ol: 'oraclelinux7, oraclelinux8, oraclelinux9'
-  lang: 'gcc-toolset, golang, nodejs, nginx, php, python, redis, ruby, haproxy, kubectl, helm, ocne-tools, httpd'
+  lang: 'gcc-toolset, golang, nodejs, nginx, php, python, redis, ruby, haproxy, kubectl,
+    helm, ocne-tools, httpd'
 
 jobs:
   prepare:
     name: Create build matrix
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     outputs:
       matrix: ${{ steps.build-matrix.outputs.matrix }}
       skip_build: ${{ steps.build-matrix.outputs.skip_build }}
@@ -128,12 +112,12 @@ jobs:
 
   build-image:
     name: Build image
-    needs: [ prepare ]
+    needs: [prepare]
     if: always() && needs.prepare.outputs.skip_build == 'false'
     strategy:
       matrix: ${{fromJson(needs.prepare.outputs.matrix)}}
       fail-fast: false
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -156,7 +140,8 @@ jobs:
       - name: Build image - amd64
         uses: docker/build-push-action@v6
         with:
-          context: OracleLinuxDevelopers/${{ matrix.ol }}/${{ matrix.lang }}/${{ matrix.tag }}
+          context: OracleLinuxDevelopers/${{ matrix.ol }}/${{ matrix.lang }}/${{
+            matrix.tag }}
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
@@ -167,7 +152,8 @@ jobs:
         uses: docker/build-push-action@v6
         if: matrix.multi
         with:
-          context: OracleLinuxDevelopers/${{ matrix.ol }}/${{ matrix.lang }}/${{ matrix.tag }}
+          context: OracleLinuxDevelopers/${{ matrix.ol }}/${{ matrix.lang }}/${{
+            matrix.tag }}
           platforms: linux/arm64
           push: ${{ github.event_name != 'pull_request' }}
           tags: |

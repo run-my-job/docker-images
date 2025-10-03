@@ -1,19 +1,6 @@
 name: Build and Push OCI CLI Image
 
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: '30 0 * * 3'  # Tuesday@17h30 Pacific = Wednesday@00h30 UTC
-  push:
-    branches: [ "main" ]
-    paths:
-      - 'OracleCloudInfrastructuree/oci-cli/*'
-      - '.github/workflows/build-and-push-oci-cli-image.yml'
-  pull_request:
-    paths:
-      - 'OracleCloudInfrastructuree/oci-cli/*'
-      - '.github/workflows/build-and-push-oci-cli-image.yml'
-    branches: [ "main" ]
+on: push
 
 
 env:
@@ -22,7 +9,7 @@ env:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -54,7 +41,8 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ steps.repo-owner.outputs.repo-owner }}/${{ env.IMAGE_NAME }}
+          images: ghcr.io/${{ steps.repo-owner.outputs.repo-owner }}/${{ 
+            env.IMAGE_NAME }}
           flavor: |
             latest=true
           labels: |
